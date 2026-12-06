@@ -1,59 +1,68 @@
-# FamilyNotesFrontend
+# Family Notes Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.10.
+Web client for [Family Notes](https://github.com/sebastianmlz/Family-Notes). A family shares one account, each member enters through their own PIN-protected profile, and everyone writes on a shared notes wall where each note shows who wrote it.
 
-## Development server
+**Live:** [family-notes-frontend.vercel.app](https://family-notes-frontend.vercel.app)
 
-To start a local development server, run:
+## Features
 
-```bash
-ng serve
+- Sign up and log in with JWT. When the access token expires, the app refreshes it and retries the request; if the refresh fails, it logs out.
+- Profile selection with PIN verification. Profiles are created from the app and can be marked as admin.
+- Shared notes wall: create, edit and delete notes, with "load more" pagination.
+- Route guards: login pages are only for guests, and the notes wall needs a logged-in user with an active profile.
+- Light and dark theme.
+
+## Stack
+
+Angular 21 (standalone components, signals) · PrimeNG 21 · Tailwind CSS 4 · Vitest · ESLint and Prettier on every commit through Husky and lint-staged · Vercel
+
+## Project structure
+
+```text
+src/app/
+├── core/          auth service, JWT interceptor, route guards, active profile state
+├── features/
+│   ├── auth/      landing page, login and register
+│   ├── families/  profile list, PIN check and profile form
+│   └── notes/     notes wall and note form
+└── shared/        navbar and theme toggle
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Running locally
 
-## Code scaffolding
+Requirements: Node.js 20.19+, 22.12+ or 24, pnpm, and the [backend](https://github.com/sebastianmlz/Family-Notes) running on port 8000.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+1. Install dependencies:
 
-```bash
-ng generate component component-name
-```
+   ```bash
+   pnpm install
+   ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+2. Create `src/environments/environment.ts` (Git ignores it):
 
-```bash
-ng generate --help
-```
+   ```ts
+   export const environment = {
+     production: false,
+     apiBaseUrl: 'http://localhost:8000/api',
+   };
+   ```
 
-## Building
+3. Start the dev server on http://localhost:4200:
 
-To build the project run:
+   ```bash
+   pnpm start
+   ```
 
-```bash
-ng build
-```
+## Scripts
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+| Command | What it does |
+|---|---|
+| `pnpm start` | Development server |
+| `pnpm test` | Unit tests with Vitest |
+| `pnpm lint` | ESLint on TypeScript and templates |
+| `pnpm format` | Prettier |
+| `pnpm build` | Production build (see Deployment) |
 
-## Running unit tests
+## Deployment
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Vercel runs `pnpm run build` (see [`vercel.json`](vercel.json)). Before the build, a `prebuild` script writes the environment files from the `apiBaseUrl` environment variable, so the API URL lives in Vercel and is never committed. Every route falls back to `index.html`, so deep links work.
